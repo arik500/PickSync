@@ -1,0 +1,128 @@
+﻿﻿@{
+    ViewData["Title"] = "Главная";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12 text-center mb-5">
+            <h1 class="display-4 text-primary">Добро пожаловать</h1>
+            <p class="lead">Управление заказами, складом и отчётами</p>
+            <hr class="w-50 mx-auto" />
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Ссылка на создание заказа -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center">
+                    <i class="bi bi-cart-plus display-1 text-success"></i>
+                    <h5 class="card-title mt-3">Создать заказ</h5>
+                    <p class="card-text text-muted">Оформить новый заказ на товары</p>
+                    <a href="order/CreateOrder" class="btn btn-outline-success stretched-link">Перейти</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ссылка на приёмку товаров -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center">
+                    <i class="bi bi-box-seam display-1 text-warning"></i>
+                    <h5 class="card-title mt-3">Приёмка товаров</h5>
+                    <p class="card-text text-muted">Зарегистрировать поступление товаров</p>
+                    <a href="Warehouse/Receipt" class="btn btn-outline-warning stretched-link">Перейти</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ссылка на отчёт по движению товаров -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center">
+                    <i class="bi bi-clipboard-data display-1 text-info"></i>
+                    <h5 class="card-title mt-3">Движение товаров</h5>
+                    <p class="card-text text-muted">Просмотр отчётов по перемещениям</p>
+                    <a href="/report/productmovement")" class="btn btn-outline-info stretched-link">Перейти</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ссылка на управление складом (индекс) -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center">
+                    <i class="bi bi-archive display-1 text-secondary"></i>
+                    <h5 class="card-title mt-3">Склад</h5>
+                    <p class="card-text text-muted">Просмотр текущих остатков</p>
+                    <a href="@Url.Action("Index", "Warehouse")" class="btn btn-outline-secondary stretched-link">Перейти</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ссылка на регистрацию (если нужна) -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center">
+                    <i class="bi bi-person-plus display-1 text-dark"></i>
+                    <h5 class="card-title mt-3">Регистрация</h5>
+                    <p class="card-text text-muted">Добавление новых товаров</p>
+                    <a href="@Url.Action("Register", "Warehouse")" class="btn btn-outline-dark stretched-link">Перейти</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ссылка на организации (только для admin) -->
+        <div class="col-md-4 col-lg-3">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-body text-center">
+                    <i class="bi bi-building display-1 text-danger"></i>
+                    <h5 class="card-title mt-3">Организации</h5>
+                    <p class="card-text text-muted">Регистрация организаций (admin)</p>
+                    <a href="@Url.Action("Index", "Organization")" class="btn btn-outline-danger stretched-link">Перейти</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Дополнительная ссылка на главную склада (уже есть, но можно дублировать) -->
+        <!-- Здесь можно добавить любые другие -->
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12 text-center text-muted small">
+            <i class="bi bi-shield-lock"></i> Некоторые разделы доступны только администраторам.
+        </div>
+    </div>
+</div>
+
+<!-- Подключение иконок Bootstrap (если не добавлены глобально) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+@section Styles {
+    <style>
+        .card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border-radius: 1rem;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 1rem 2rem rgba(0,0,0,0.1) !important;
+        }
+        .card-body .bi {
+            font-size: 3.5rem;
+        }
+        .stretched-link {
+            text-decoration: none;
+        }
+        .btn {
+            border-radius: 2rem;
+            padding: 0.4rem 1.5rem;
+        }
+        @@media (max-width: 576px) {
+            .col-md-4 {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+        }
+    </style>
+}

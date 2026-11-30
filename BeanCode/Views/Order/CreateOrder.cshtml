@@ -1,0 +1,376 @@
+﻿﻿@using BeanCode.Core.DTOs
+@model (List<OrganizationDisplayDto> Organizations, List<ReceiptDisplayDto> Products)
+
+@{
+    ViewData["Title"] = "Создание заказа";
+
+    // Извлекаем списки из модели
+    var organizations = Model.Organizations ?? new List<OrganizationDisplayDto>();
+    var products = Model.Products ?? new List<ReceiptDisplayDto>();
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-cart-plus"></i> Создание заказа</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Блок для сообщений -->
+                    <div id="orderAlert" class="alert d-none" role="alert"></div>
+
+                    <form id="createOrderForm" novalidate>
+                        <!-- Организация -->
+                        <div class="mb-3">
+                            <label for="organizationInput" class="form-label fw-semibold">Организация <span class="text-danger">*</span></label>
+                            <input type="text"
+                                   class="form-control"
+                                   id="organizationInput"
+                                   list="orgList"
+                                   placeholder="Начните вводить название организации..."
+                                   autocomplete="off"
+                                   required>
+                            <datalist id="orgList">
+                                @foreach (var org in organizations)
+                                {
+                                    <option value="@org.Name" data-id="@org.Id"></option>
+                                }
+                            </datalist>
+                            <div class="invalid-feedback">Пожалуйста, выберите организацию из списка.</div>
+                            <input type="hidden" id="organizationId" name="OrganizationId" value="" />
+                        </div>
+
+                        <!-- Товары -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Товары <span class="text-danger">*</span></label>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover" id="productTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Наименование товара</th>
+                                            <th style="width: 140px;">Количество</th>
+                                            <th style="width: 50px;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="productRows">
+                                        <!-- Первая строка будет добавлена скриптом -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="addProductRow">
+                                <i class="bi bi-plus-circle"></i> Добавить товар
+                            </button>
+                        </div>
+
+                        <!-- Описание -->
+                        <div class="mb-3">
+                            <label for="descriptionInput" class="form-label fw-semibold">Описание</label>
+                            <textarea class="form-control" id="descriptionInput" rows="3" placeholder="Дополнительная информация по заказу"></textarea>
+                        </div>
+
+                        <!-- Кнопка отправки -->
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-success btn-lg" id="submitOrderBtn">
+                                <i class="bi bi-check2-circle"></i> Создать заказ
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+@section Styles {
+    <style>
+        #productRows .product-row:not(:last-child) {
+            border-bottom: 1px solid #dee2e6;
+        }
+        .product-row .btn-remove-product {
+            color: #dc3545;
+            background: transparent;
+            border: none;
+        }
+        .product-row .btn-remove-product:hover {
+            color: #a71d2a;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // ============ Конфигурация ============
+            const API_ORDER_CREATE = '/api/order/create-order';
+
+            // ============ Элементы ============
+            const form = document.getElementById('createOrderForm');
+            const alertDiv = document.getElementById('orderAlert');
+            const orgInput = document.getElementById('organizationInput');
+            const orgHidden = document.getElementById('organizationId');
+            const productRows = document.getElementById('productRows');
+            const addProductBtn = document.getElementById('addProductRow');
+            const submitBtn = document.getElementById('submitOrderBtn');
+
+            // ============ Передаём список товаров из модели в JavaScript ============
+            // Товары из модели (уже уникальные, т.к. это список)
+            const products = @Html.Raw(Json.Serialize(Model.Products.Select(p => new { p.Id, p.ProductName })));
+
+            // Создаём общий datalist для товаров
+            const productDatalist = document.createElement('datalist');
+            productDatalist.id = 'productDatalist';
+            products.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.productName;
+                opt.dataset.id = p.id;
+                productDatalist.appendChild(opt);
+            });
+            document.body.appendChild(productDatalist);
+
+            // ============ Функции сообщений ============
+            function showMessage(message, type = 'success') {
+                alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+                alertDiv.innerHTML = message +
+                    `<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>`;
+                alertDiv.classList.remove('d-none');
+                setTimeout(() => {
+                    alertDiv.classList.add('d-none');
+                }, 6000);
+            }
+
+            function clearAlerts() {
+                alertDiv.classList.add('d-none');
+                alertDiv.className = 'alert d-none';
+            }
+
+            // ============ Работа с организацией ============
+            orgInput.addEventListener('input', function () {
+                const inputVal = this.value.trim();
+                const option = Array.from(document.querySelectorAll('#orgList option')).find(opt => opt.value === inputVal);
+                if (option) {
+                    orgHidden.value = option.dataset.id;
+                    this.classList.remove('is-invalid');
+                } else {
+                    orgHidden.value = '';
+                }
+            });
+
+            orgInput.addEventListener('blur', function () {
+                const val = this.value.trim();
+                const option = Array.from(document.querySelectorAll('#orgList option')).find(opt => opt.value === val);
+                if (!option && val !== '') {
+                    this.classList.add('is-invalid');
+                    orgHidden.value = '';
+                } else {
+                    this.classList.remove('is-invalid');
+                }
+            });
+
+            // ============ Работа с товарами ============
+            // Создание одной строки
+            function createProductRow(productName = '', count = 1) {
+                const row = document.createElement('tr');
+                row.className = 'product-row';
+
+                row.innerHTML = `
+                    <td>
+                        <input type="text"
+                               class="form-control product-name-input"
+                               list="productDatalist"
+                               placeholder="Введите название товара"
+                               autocomplete="off"
+                               value="${productName}"
+                               required>
+                        <input type="hidden" class="product-id-hidden" value="" />
+                        <div class="invalid-feedback">Выберите товар из списка</div>
+                    </td>
+                    <td>
+                        <input type="number"
+                               class="form-control product-count"
+                               min="1"
+                               value="${count}"
+                               required>
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn-remove-product" title="Удалить товар">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </td>
+                `;
+
+                // Обработка ввода в поле товара
+                const nameInput = row.querySelector('.product-name-input');
+                const hiddenInput = row.querySelector('.product-id-hidden');
+
+                nameInput.addEventListener('input', function () {
+                    const val = this.value.trim();
+                    const option = Array.from(productDatalist.options).find(opt => opt.value === val);
+                    if (option) {
+                        hiddenInput.value = option.dataset.id;
+                        this.classList.remove('is-invalid');
+                    } else {
+                        hiddenInput.value = '';
+                        if (val !== '') this.classList.add('is-invalid');
+                    }
+                });
+
+                nameInput.addEventListener('blur', function () {
+                    const val = this.value.trim();
+                    const option = Array.from(productDatalist.options).find(opt => opt.value === val);
+                    if (!option && val !== '') {
+                        this.classList.add('is-invalid');
+                        hiddenInput.value = '';
+                    } else {
+                        this.classList.remove('is-invalid');
+                    }
+                });
+
+                // Кнопка удаления
+                const removeBtn = row.querySelector('.btn-remove-product');
+                removeBtn.addEventListener('click', function () {
+                    if (productRows.children.length > 1) {
+                        row.remove();
+                    } else {
+                        showMessage('Должен быть хотя бы один товар.', 'warning');
+                    }
+                });
+
+                return row;
+            }
+
+            // Добавить новую пустую строку
+            function addEmptyProductRow() {
+                const row = createProductRow('', 1);
+                productRows.appendChild(row);
+            }
+
+            // Инициализация первой строки
+            function initProductRows() {
+                if (productRows.children.length === 0) {
+                    addEmptyProductRow();
+                }
+            }
+            initProductRows();
+
+            // Обработчик кнопки "Добавить товар"
+            addProductBtn.addEventListener('click', addEmptyProductRow);
+
+            // ============ Отправка формы ============
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                clearAlerts();
+
+                // Валидация организации
+                const orgId = parseInt(orgHidden.value);
+                if (!orgId) {
+                    showMessage('Пожалуйста, выберите организацию из списка.', 'danger');
+                    orgInput.classList.add('is-invalid');
+                    return;
+                }
+
+                // Сбор данных по товарам
+                const rows = document.querySelectorAll('.product-row');
+                const productsData = [];
+                let hasError = false;
+
+                rows.forEach(row => {
+                    const nameInput = row.querySelector('.product-name-input');
+                    const hiddenId = row.querySelector('.product-id-hidden');
+                    const countInput = row.querySelector('.product-count');
+
+                    const productId = parseInt(hiddenId.value);
+                    const count = parseInt(countInput.value) || 0;
+
+                    if (!productId) {
+                        nameInput.classList.add('is-invalid');
+                        hasError = true;
+                    } else {
+                        nameInput.classList.remove('is-invalid');
+                    }
+
+                    if (count < 1) {
+                        countInput.classList.add('is-invalid');
+                        hasError = true;
+                    } else {
+                        countInput.classList.remove('is-invalid');
+                    }
+
+                    if (productId && count > 0) {
+                        productsData.push({ productId, count });
+                    }
+                });
+
+                if (hasError) {
+                    showMessage('Пожалуйста, исправьте ошибки в таблице товаров.', 'danger');
+                    return;
+                }
+
+                if (productsData.length === 0) {
+                    showMessage('Добавьте хотя бы один товар с корректным количеством.', 'danger');
+                    return;
+                }
+
+                // Формируем DTO
+                const orderData = {
+                    organizationId: orgId,
+                    products: productsData,
+                    description: document.getElementById('descriptionInput').value.trim() || null
+                };
+
+                // Отправка
+                try {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Отправка...';
+
+                    const response = await fetch(API_ORDER_CREATE, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(orderData)
+                    });
+
+                    let responseText = await response.text();
+                    let responseData = null;
+                    let isJson = false;
+                    try {
+                        if (responseText && responseText.trim().startsWith('{')) {
+                            responseData = JSON.parse(responseText);
+                            isJson = true;
+                        }
+                    } catch (e) { }
+
+                    if (response.ok) {
+                        let successMessage = 'Заказ успешно создан!';
+                        if (isJson && responseData && responseData.message) {
+                            successMessage = responseData.message;
+                        } else if (!isJson && responseText) {
+                            successMessage = responseText;
+                        }
+                        showMessage(successMessage, 'success');
+                        setTimeout(() => location.reload(), 3000);
+                    } else {
+                        let errorMessage = 'Ошибка при создании заказа.';
+                        if (isJson && responseData) {
+                            if (responseData.ErrorMessage) errorMessage = responseData.ErrorMessage;
+                            else if (responseData.message) errorMessage = responseData.message;
+                            else if (responseData.title) errorMessage = responseData.title;
+                            else errorMessage = JSON.stringify(responseData);
+                        } else if (responseText) {
+                            errorMessage = responseText;
+                        }
+                        showMessage(errorMessage, 'danger');
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i class="bi bi-check2-circle"></i> Создать заказ';
+                    }
+                } catch (error) {
+                    showMessage('Произошла ошибка сети: ' + error.message, 'danger');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="bi bi-check2-circle"></i> Создать заказ';
+                }
+            });
+        });
+    </script>
+}

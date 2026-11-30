@@ -1,0 +1,191 @@
+﻿@using BeanCode.Core.DTOs
+@model List<ReceiptDisplayDto>
+@{
+    ViewData["Title"] = "Приемка товаров";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-box-seam"></i> Приемка товаров</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Блок для отображения сообщений -->
+                    <div id="receiptAlert" class="alert d-none" role="alert"></div>
+
+                    @if (Model == null || !Model.Any())
+                    {
+                        <div class="alert alert-info" role="alert">
+                            Нет товаров для приемки.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle" id="receiptTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Наименование товара</th>
+                                        <th style="width: 200px;">Количество</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td>@item.ProductName</td>
+                                            <td>
+                                                <input type="number"
+                                                       class="form-control quantity-input"
+                                                       data-warehouse-part-id="@item.Id"
+                                                       min="0"
+                                                       value="0"
+                                                       placeholder="0" />
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-end mt-3">
+                            <button id="submitReceiptBtn" class="btn btn-success btn-lg">
+                                <i class="bi bi-check2-circle"></i> Подтвердить приемку
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Подключение иконок Bootstrap (если не добавлены глобально) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const submitBtn = document.getElementById('submitReceiptBtn');
+            const alertDiv = document.getElementById('receiptAlert');
+
+            function showMessage(message, type = 'success') {
+                alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+                alertDiv.innerHTML = message + 
+                    `<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>`;
+                alertDiv.classList.remove('d-none');
+                // Автоматически скрыть через 6 секунд
+                setTimeout(() => {
+                    alertDiv.classList.add('d-none');
+                }, 6000);
+            }
+
+            function clearAlerts() {
+                alertDiv.classList.add('d-none');
+                alertDiv.className = 'alert d-none';
+            }
+
+            if (!submitBtn) return;
+
+            submitBtn.addEventListener('click', async function () {
+                // Очищаем предыдущие сообщения
+                clearAlerts();
+
+                // Собираем данные из всех полей ввода
+                const inputs = document.querySelectorAll('.quantity-input');
+                const receiptData = [];
+
+                inputs.forEach(input => {
+                    const warehousePartId = parseInt(input.dataset.warehousePartId);
+                    const modifiedValue = parseInt(input.value) || 0;
+                    receiptData.push({
+                        warehousePartId: warehousePartId,
+                        modifiedValue: modifiedValue
+                    });
+                });
+
+                // Проверяем, есть ли хоть одно изменение > 0
+                const hasChanges = receiptData.some(item => item.modifiedValue > 0);
+                if (!hasChanges) {
+                    if (!confirm('Вы не изменили количество ни для одного товара. Продолжить?')) {
+                        return;
+                    }
+                }
+
+                try {
+                    // Блокируем кнопку, показываем индикатор загрузки
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Отправка...';
+
+                    const response = await fetch('/api/warehouse/receipt', {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify(receiptData)
+                    });
+
+                    // Пытаемся прочитать ответ
+                    let responseText = await response.text();
+                    let responseData = null;
+                    let isJson = false;
+                    try {
+                        if (responseText && responseText.trim().startsWith('{')) {
+                            responseData = JSON.parse(responseText);
+                            isJson = true;
+                        }
+                    } catch (e) { }
+
+                    if (response.ok) {
+                        // Успешный ответ
+                        let successMessage = 'Товар успешно зарегистрирован';
+                        // Если ответ - JSON и содержит Result=true, возможно сообщение в другом поле, но по условию ок приходит просто текст
+                        // Но если всё же JSON, попробуем взять message
+                        if (isJson && responseData && responseData.message) {
+                            successMessage = responseData.message;
+                        } else if (!isJson && responseText) {
+                            successMessage = responseText; // используем текст ответа
+                        }
+                        showMessage(successMessage, 'success');
+
+                        // Сбрасываем все поля в 0
+                        inputs.forEach(input => input.value = 0);
+
+                        // Разблокируем кнопку
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i class="bi bi-check2-circle"></i> Подтвердить приемку';
+
+                        // Через 3 секунды перезагружаем страницу, чтобы обновить список (если нужно)
+                        setTimeout(() => {
+                            location.reload();
+                        }, 3000);
+                    } else {
+                        // Ошибка
+                        let errorMessage = 'Ошибка при отправке данных.';
+                        if (isJson && responseData) {
+                            // Ожидаем структуру { Result: false, ErrorMessage: "..." }
+                            if (responseData.ErrorMessage) {
+                                errorMessage = responseData.ErrorMessage;
+                            } else if (responseData.message) {
+                                errorMessage = responseData.message;
+                            } else {
+                                errorMessage = JSON.stringify(responseData);
+                            }
+                        } else if (responseText) {
+                            errorMessage = responseText;
+                        }
+                        showMessage(errorMessage, 'danger');
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<i class="bi bi-check2-circle"></i> Подтвердить приемку';
+                    }
+                } catch (error) {
+                    showMessage('Произошла ошибка сети: ' + error.message, 'danger');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="bi bi-check2-circle"></i> Подтвердить приемку';
+                }
+            });
+        });
+    </script>
+}

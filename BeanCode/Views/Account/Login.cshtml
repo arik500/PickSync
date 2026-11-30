@@ -1,0 +1,57 @@
+﻿﻿@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="login-page">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-card__header">
+                <h3 class="login-title">Вход в систему</h3>
+                <p class="login-subtitle">Добро пожаловать обратно!</p>
+            </div>
+
+            <form id="send-form" class="login-form">
+                <div class="login-field">
+                    <label for="login" class="login-label">Логин</label>
+                    <input name="login" type="text"
+                           class="login-input"
+                           id="login"
+                           required
+                           placeholder="Введите логин">
+                </div>
+
+                <div class="login-field">
+                    <label for="password" class="login-label">Пароль</label>
+                    <input type="password"
+                           name="password"
+                           class="login-input"
+                           id="password"
+                           required
+                           placeholder="Введите пароль">
+                </div>
+
+                <div class="login-checkbox">
+                    <input name="rememberMe"
+                           type="checkbox"
+                           class="login-checkbox__input"
+                           id="remember-me">
+                    <label class="login-checkbox__label" for="remember-me">Запомнить меня</label>
+                </div>
+                <button type="submit" class="login-button">
+                    Войти
+                </button>
+
+                <div class="login-footer">
+                    <small>Нет аккаунта? <a href="/register" class="login-link">Зарегистрироваться</a></small>
+                </div>
+
+                <div class="login-footer login-footer--forgot">
+                    <small>
+                        <a href="/account/forgot-password" class="login-link">Забыли пароль?</a>
+                    </small>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script src="~/js/login.js"></script>

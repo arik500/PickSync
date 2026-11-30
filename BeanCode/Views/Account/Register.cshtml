@@ -1,0 +1,56 @@
+﻿﻿@{
+    ViewData["Title"] = "Registration";
+}
+
+<div class="reg-page">
+    <div class="reg-container">
+        <div class="reg-card">
+            <div class="reg-card__header">
+                <h3 class="reg-title">Регистрация</h3>
+            </div>
+
+            <form id="send-form" method="post" class="reg-form">
+                <div class="reg-field">
+                    <label for="login" class="reg-label">Логин</label>
+                    <input name="login" type="text" class="reg-input" id="login" required placeholder="Введите логин">
+                </div>
+
+                <div class="reg-field">
+                    <label for="password" class="reg-label">Пароль</label>
+                    <input type="password" name="password" class="reg-input" id="password" required
+                           placeholder="Введите пароль">
+                    <div class="reg-hint">Минимум 6 символов</div>
+                </div>
+
+                <div class="reg-field">
+                    <label for="firstName" class="reg-label">Имя</label>
+                    <input name="firstName" type="text" class="reg-input" id="firstName" required
+                           placeholder="Введите имя">
+                </div>
+                <div class="reg-field">
+                    <label for="lastName" class="reg-label">Фамилия</label>
+                    <input name="lastName" type="text" class="reg-input" id="lastName" required
+                           placeholder="Введите фамилию">
+                </div>
+                <div class="reg-checkbox">
+                    <input name="rememberMe" type="checkbox" class="reg-checkbox__input" id="remember-me">
+                    <label class="reg-checkbox__label" for="remember-me">Запомнить меня</label>
+                </div>
+                <div class="reg-field">
+                    <select id="role" name="role">
+                        <option value="0">Рабочий</option>
+                        <option value="1" selected>Администратор</option>
+                    </select>
+                </div>
+                <button type="submit" class="reg-button">
+                    Зарегистрироваться
+                </button>
+
+                <div class="reg-footer">
+                    <small>Уже есть аккаунт? <a href="/login" class="reg-link">Войти</a></small>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script src="~/js/register.js"></script>

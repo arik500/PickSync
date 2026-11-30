@@ -1,0 +1,56 @@
+﻿@{
+    ViewData["Title"] = "Регистрация организации";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-building"></i> Регистрация организации</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Блок для сообщений -->
+                    <div id="error-div"></div>
+
+                    <form id="send-form" novalidate>
+                        <div class="mb-3">
+                            <label for="contractor" class="form-label fw-semibold">Контрагент <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="contractor" name="contractor" required placeholder="Введите контрагента">
+                            <div class="invalid-feedback">Пожалуйста, заполните это поле.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label fw-semibold">Наименование заведения <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" required placeholder="Введите наименование заведения">
+                            <div class="invalid-feedback">Пожалуйста, заполните это поле.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="city" class="form-label fw-semibold">Город <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="city" name="city" required placeholder="Введите город">
+                            <div class="invalid-feedback">Пожалуйста, заполните это поле.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="address" class="form-label fw-semibold">Адрес <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="address" name="address" required placeholder="Введите адрес">
+                            <div class="invalid-feedback">Пожалуйста, заполните это поле.</div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check2-circle"></i> Зарегистрировать организацию
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="~/js/registerOrganization.js"></script>
+}

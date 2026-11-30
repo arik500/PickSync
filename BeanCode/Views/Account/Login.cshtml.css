@@ -1,0 +1,164 @@
+﻿/* Основной контейнер страницы */
+.login-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 140px);
+    /* учитываем высоту хедера и футера */
+    padding: 2rem 1rem;
+}
+
+/* Контейнер формы (ограничивает ширину) */
+.login-container {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+/* Карточка формы */
+.login-card {
+    background: #ffffff;
+    border-radius: 24px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+    padding: 2rem 1.75rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-card:hover {
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+}
+
+/* Заголовок карточки */
+.login-card__header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.login-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.login-subtitle {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+}
+
+/* Поле формы */
+.login-field {
+    margin-bottom: 1.5rem;
+}
+
+.login-label {
+    display: block;
+    font-weight: 500;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.login-input {
+    display: block;
+    margin: 0 auto;
+    width: 90%;
+
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    border: 1px solid #e0e4e8;
+    border-radius: 12px;
+    background-color: #fefefe;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.login-input:focus {
+    outline: none;
+    border-color: #1abc9c;
+    box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.1);
+}
+
+/* Чекбокс */
+.login-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.login-checkbox__input {
+    width: 1.1rem;
+    height: 1.1rem;
+    cursor: pointer;
+    accent-color: #1abc9c;
+}
+
+.login-checkbox__label {
+    color: #5a6e7c;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+/* Кнопка отправки */
+.login-button {
+    width: 100%;
+    padding: 0.85rem;
+    background: #1abc9c;
+    border: none;
+    border-radius: 40px;
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.1s ease;
+    margin-bottom: 1.25rem;
+    font-family: inherit;
+}
+
+.login-button:hover {
+    background: #16a085;
+}
+
+.login-button:active {
+    transform: scale(0.98);
+}
+
+/* Футер формы (ссылки) */
+.login-footer {
+    text-align: center;
+    color: #7f8c8d;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
+
+.login-footer--forgot {
+    margin-top: 0.75rem;
+}
+
+.login-link {
+    color: #1abc9c;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.login-link:hover {
+    color: #16a085;
+    text-decoration: underline;
+}
+
+/* Адаптивность */
+@media (max-width: 640px) {
+    .login-card {
+        padding: 1.5rem 1.25rem;
+    }
+
+    .login-title {
+        font-size: 1.5rem;
+    }
+
+    .login-input {
+        padding: 0.65rem 0.9rem;
+    }
+}

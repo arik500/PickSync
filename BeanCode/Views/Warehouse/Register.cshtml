@@ -1,0 +1,55 @@
+﻿﻿@{
+    ViewData["Title"] = "Регистрация товара";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-box"></i> Регистрация товара на складе</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Блок для сообщений -->
+                    <div id="error-div"></div>
+
+                    <form id="send-form" novalidate>
+                        <div class="mb-3">
+                            <label for="name" class="form-label fw-semibold">Наименование <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" required placeholder="Введите наименование товара">
+                            <div class="invalid-feedback">Пожалуйста, заполните это поле.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="price" class="form-label fw-semibold">Цена <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="price" name="price" required placeholder="Введите цену товара" min="0" step="0.01">
+                            <div class="invalid-feedback">Пожалуйста, введите корректную цену.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="product-type" class="form-label fw-semibold">Тип товара</label>
+                            <select class="form-select" id="product-type" name="productType">
+                                <option value="0">Кофе</option>
+                                <option value="1">Чай</option>
+                                <option value="2">Сироп</option>
+                            </select>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check2-circle"></i> Зарегистрировать товар
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap Icons (если не подключены глобально) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+@section Scripts {
+    <script src="~/js/registerProduct.js"></script>
+}
